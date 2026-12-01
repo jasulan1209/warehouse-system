@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Товары{% endblock %}
+{% block content %}
+<div class="row between">
+  <h1>Товары на складе</h1>
+  {% if session.role == 'admin' %}<a class="btn primary" href="{{ url_for('product_new') }}">+ Добавить товар</a>{% endif %}
+</div>
+
+<form class="filters" method="get">
+  <input name="q" value="{{ q }}" placeholder="Поиск по названию или артикулу">
+  <select name="category">
+    <option value="">Все категории</option>
+    {% for c in categories %}<option {{ 'selected' if c == category }}>{{ c }}</option>{% endfor %}
+  </select>
+  <label class="inline"><input type="checkbox" name="low" value="1" {{ 'checked' if low }}> Только низкий остаток</label>
+  <button class="btn">Найти</button>
+  <a class="btn ghost" href="{{ url_for('products') }}">Сбросить</a>
+</form>
+
+<table>
+  <thead><tr><th>Артикул</th><th>Название</th><th>Категория</th><th class="num">Цена</th>
+    <th class="num">Остаток</th><th class="num">Мин.</th><th>Статус</th><th></th></tr></thead>
+  <tbody>
+  {% for p in products %}
+    <tr>
+      <td>{{ p.sku }}</td><td>{{ p.name }}</td><td>{{ p.category }}</td>
+      <td class="num">{{ p.price|money }}</td>
+      <td class="num"><b>{{ p.quantity }}</b> {{ p.unit }}</td>
+      <td class="num">{{ p.min_stock }}</td>
+      <td>{% if p.quantity == 0 %}<span class="badge red">Нет в наличии</span>
+          {% elif p.quantity <= p.min_stock %}<span class="badge orange">Мало</span>
+          {% else %}<span class="badge green">В норме</span>{% endif %}</td>
+      <td class="actions">
+        <a href="{{ url_for('movement_new', product_id=p.id, type='in') }}">Приход</a>
+        <a href="{{ url_for('movement_new', product_id=p.id, type='out') }}">Списание</a>
+        {% if session.role == 'admin' %}
+          <a href="{{ url_for('product_edit', pid=p.id) }}">Изменить</a>
+          <form method="post" action="{{ url_for('product_delete', pid=p.id) }}" style="display:inline"
+                onsubmit="return confirm('Удалить товар и всю историю движений?')">
+            <button class="link danger">Удалить</button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="empty">Ничего не найдено</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

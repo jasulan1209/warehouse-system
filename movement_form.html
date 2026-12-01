@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Новая операция{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Новая операция</h1>
+  <form method="post">
+    <label>Тип операции
+      <select name="type">
+        <option value="in" {{ 'selected' if f.type == 'in' }}>Приход (поступление)</option>
+        <option value="out" {{ 'selected' if f.type == 'out' }}>Списание (отгрузка)</option>
+      </select>
+    </label>
+    <label>Товар
+      <select name="product_id" required>
+        <option value="">— выберите —</option>
+        {% for p in products %}
+          <option value="{{ p.id }}" {{ 'selected' if f.product_id|string == p.id|string }}>
+            {{ p.sku }} — {{ p.name }} (на складе: {{ p.quantity }} {{ p.unit }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Количество <input name="quantity" type="number" min="1" value="{{ f.quantity or '' }}" required></label>
+    <label>Комментарий <input name="comment" value="{{ f.comment or '' }}" placeholder="Поставщик, номер накладной, причина списания…"></label>
+    <div class="row">
+      <button class="btn primary">Провести</button>
+      <a class="btn ghost" href="{{ url_for('movements') }}">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

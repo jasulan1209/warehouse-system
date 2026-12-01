@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>{{ title }}</h1>
+  <form method="post">
+    <label>Артикул <input name="sku" value="{{ p.sku or '' }}" required></label>
+    <label>Название <input name="name" value="{{ p.name or '' }}" required></label>
+    <label>Категория <input name="category" value="{{ p.category or '' }}" placeholder="Например: Электроника"></label>
+    <label>Единица измерения <input name="unit" value="{{ p.unit or 'шт' }}"></label>
+    <label>Цена, ₸ <input name="price" value="{{ p.price if p.price is not none else '' }}" required></label>
+    <label>Минимальный остаток <input name="min_stock" value="{{ p.min_stock if p.min_stock is not none else 0 }}"></label>
+    <div class="row">
+      <button class="btn primary">Сохранить</button>
+      <a class="btn ghost" href="{{ url_for('products') }}">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
